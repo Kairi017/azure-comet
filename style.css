@@ -188,7 +188,7 @@ body { display: flex; align-items: center; justify-content: center; }
   position: relative;
   z-index: 5;
   margin-bottom: 26px;
-  opacity: 0;
+  opacity: 1;
   animation: fadeInUp 1s 0.3s ease both;
 }
 
@@ -246,7 +246,7 @@ body { display: flex; align-items: center; justify-content: center; }
   position: relative;
   z-index: 5;
   margin: 12px 0 8px;
-  opacity: 0;
+  opacity: 1;
   animation: fadeInUp 1s 0.5s ease both;
 }
 
@@ -456,7 +456,7 @@ body { display: flex; align-items: center; justify-content: center; }
   letter-spacing: 2px;
   text-transform: uppercase;
   font-weight: 600;
-  opacity: 0;
+  opacity: 1;
   animation: fadeIn 1s 0.9s ease both;
 }
 
