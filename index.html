@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Azure Comet 2026 — Random Reward Unboxing</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Galaxy background + comet fireworks canvas -->
+  <canvas id="galaxy" class="galaxy-canvas"></canvas>
+
+  <!-- Main content -->
+  <main class="stage">
+    <div class="glass-panel">
+      <!-- Greeting -->
+      <header class="greeting">
+        <div class="new-year-badge">2026</div>
+        <h1 class="greeting-title">Happy New Year</h1>
+        <p class="greeting-sub">Here's a reward for this year</p>
+      </header>
+
+      <!-- Present box -->
+      <div class="present-wrap" id="presentWrap">
+        <div class="present" id="present" role="button" tabindex="0" aria-label="Open your 2026 reward present">
+          <!-- Top lid (opens up) -->
+          <div class="lid"></div>
+          <div class="lid-inner"></div>
+          <!-- Box body -->
+          <div class="box"></div>
+          <!-- Ribbon vertical -->
+          <div class="ribbon ribbon-v"></div>
+          <!-- Ribbon horizontal -->
+          <div class="ribbon ribbon-h"></div>
+          <!-- Bow -->
+          <div class="bow">
+            <div class="bow-loop loop tl"></div>
+            <div class="bow-loop loop tr"></div>
+            <div class="bow-loop loop bl"></div>
+            <div class="bow-loop loop br"></div>
+            <div class="bow-knot"></div>
+            <div class="bow-center"></div>
+          </div>
+          <!-- Shine -->
+          <div class="shine"></div>
+          <div class="glint" id="glint"></div>
+        </div>
+        <p class="hint" id="hint">Click the present to open your reward</p>
+      </div>
+
+      <!-- Reveal (hidden by default) -->
+      <div class="reveal" id="reveal" hidden>
+        <div class="confetti-layer" id="confetti"></div>
+        <div class="reward-card" id="rewardCard">
+          <div class="reward-icon" id="rewardIcon">🎁</div>
+          <h2 class="reward-title" id="rewardTitle">Your Reward</h2>
+          <div class="reward-amount" id="rewardAmount">—</div>
+          <div class="reward-label" id="rewardLabel">Key</div>
+          <button class="cta-btn" id="reopenBtn">Open Another</button>
+        </div>
+      </div>
+
+      <footer class="stage-footer">
+        <div class="footer-text">Azure Comet 2026 &middot; Random Reward Unboxing</div>
+      </footer>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
