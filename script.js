@@ -1,6 +1,6 @@
 /* ============================================================
    Azure Comet 2027 — Random Reward Unboxing
-   Mega-cooked premium edition
+   Script: galaxy canvas, comet fireworks, present open, rewards
    ============================================================ */
 
 (() => {
@@ -10,133 +10,32 @@
   // Config / rewards
   // ------------------------------------------------------------------
   const REWARDS = [
-    { name: 'Cosmic Key',    amount: 5,  color: '#00f2ff', icon: '🔑', rarity: 'common',    glow: '#00f2ff44' },
-    { name: 'Casino Key',    amount: 10, color: '#ff00cc', icon: '🎰', rarity: 'rare',      glow: '#ff00cc44' },
-    { name: 'Quad Key',      amount: 8,  color: '#00ff88', icon: '♦️',  rarity: 'rare',      glow: '#00ff8844' },
-    { name: 'Advance Key',   amount: 10, color: '#ffd700', icon: '⚡',  rarity: 'epic',      glow: '#ffd70044' },
-    { name: 'Wonder Key',    amount: 5,  color: '#7b2cbf', icon: '✨',  rarity: 'legendary', glow: '#7b2cbf44' },
+    { name: 'Cosmic Key',    amount: 5,  color: '#00f2ff', icon: '🔑', rarity: 'common' },
+    { name: 'Casino Key',    amount: 10, color: '#ff00cc', icon: '🎰', rarity: 'rare'   },
+    { name: 'Quad Key',      amount: 8,  color: '#00ff88', icon: '♦️',  rarity: 'rare'   },
+    { name: 'Advance Key',   amount: 10, color: '#ffd700', icon: '⚡',  rarity: 'epic'   },
+    { name: 'Wonder Key',    amount: 5,  color: '#7b2cbf', icon: '✨',  rarity: 'legend' },
   ];
 
   const $ = (sel) => document.querySelector(sel);
-  const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-  // DOM refs
-  const audioInit    = $('#audio-init');
-  const startBtn     = $('#startBtn');
-  const stage        = $('#stage');
-  const canvas       = $('#galaxy');
-  const ctx          = canvas.getContext('2d');
-  const present      = $('#present');
-  const reveal       = $('#reveal');
-  const rewardCard   = $('#rewardCard');
-  const rewardIcon   = $('#rewardIcon');
-  const rewardTitle  = $('#rewardTitle');
-  const rewardAmount = $('#rewardAmount');
-  const rewardLabel  = $('#rewardLabel');
-  const rewardRarity = $('#rewardRarity');
-  const rewardGlow   = $('#rewardGlow');
-  const reopenBtn    = $('#reopenBtn');
-  const confettiEl   = $('#confetti');
-  const hint         = $('#hint');
-  const badge        = $('#badge');
-  const lid          = $('#lid');
-  const lidInner     = $('#lidInner');
-  const bow          = $('#bow');
-  const presentSparkle= $('#presentSparkle');
+  const canvas    = $('#galaxy');
+  const ctx       = canvas.getContext('2d');
+  const present   = $('#present');
+  const reveal    = $('#reveal');
+  const rewardCard= $('#rewardCard');
+  const rewardIcon= $('#rewardIcon');
+  const rewardTitle= $('#rewardTitle');
+  const rewardAmount= $('#rewardAmount');
+  const rewardLabel= $('#rewardLabel');
+  const reopenBtn = $('#reopenBtn');
+  const confettiEl= $('#confetti');
+  const hint      = $('#hint');
 
   let width, height, dpr;
   let stars = [];
   let comets = [];
-  let particles = [];
-  let nebulaBlobs = [];
-  let mouse = { x: 0, y: 0, targetX: 0, targetY: 0 };
-
-  let isOpened = false;
-  let audioCtx = null;
-  let audioStarted = false;
-  let currentReward = null;
-
-  // ------------------------------------------------------------------
-  // Audio system (Web Audio API)
-  // ------------------------------------------------------------------
-  function initAudio() {
-    if (audioStarted) return;
-    const Ctx = window.AudioContext || window.webkitAudioContext;
-    audioCtx = new Ctx();
-    audioStarted = true;
-    playSound('init');
-  }
-
-  function playSound(type) {
-    if (!audioCtx) return;
-    const t = audioCtx.currentTime;
-
-    if (type === 'init') {
-      // Soft chime
-      [440, 554, 659, 880].forEach((f, i) => {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'sine';
-        o.frequency.setValueAtTime(f, t);
-        g.gain.setValueAtTime(0.12, t);
-        g.gain.exponentialRampToValueAtTime(0.001, t + 0.8);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(t); o.stop(t + 0.8);
-      });
-    } else if (type === 'whoosh') {
-      // Present lid opening whoosh
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.setValueAtTime(200, t);
-      osc.type = 'sawtooth';
-      osc.frequency.setValueAtTime(150, t);
-      osc.frequency.exponentialRampToValueAtTime(4000, t + 0.35);
-      gain.gain.setValueAtTime(0.08, t);
-      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-      osc.connect(filter); filter.connect(gain); gain.connect(audioCtx.destination);
-      osc.start(t); osc.stop(t + 0.35);
-    } else if (type === 'chime') {
-      // Reward reveal chime
-      [523, 659, 784, 1047].forEach((f, i) => {
-        const o = audioCtx.createOscillator();
-        const g = audioCtx.createGain();
-        o.type = 'triangle';
-        o.frequency.setValueAtTime(f, t + i * 0.06);
-        g.gain.setValueAtTime(0.1, t + i * 0.06);
-        g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 1);
-        o.connect(g); g.connect(audioCtx.destination);
-        o.start(t + i * 0.06); o.stop(t + i * 0.06 + 1);
-      });
-    } else if (type === 'pop') {
-      // Small click pop
-      const o = audioCtx.createOscillator();
-      const g = audioCtx.createGain();
-      o.type = 'square';
-      o.frequency.setValueAtTime(800, t);
-      o.frequency.exponentialRampToValueAtTime(200, t + 0.1);
-      g.gain.setValueAtTime(0.06, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
-      o.connect(g); g.connect(audioCtx.destination);
-      o.start(t); o.stop(t + 0.1);
-    } else if (type === 'explode') {
-      // Confetti explosion boom
-      const bufferSize = audioCtx.sampleRate * 0.4;
-      const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-      const data = buffer.getChannelData(0);
-      for (let i = 0; i < bufferSize; i++) {
-        data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-      }
-      const noise = audioCtx.createBufferSource();
-      noise.buffer = buffer;
-      const g = audioCtx.createGain();
-      g.gain.setValueAtTime(0.15, t);
-      g.gain.exponentialRampToValueAtTime(0.001, t + 0.4);
-      noise.connect(g); g.connect(audioCtx.destination);
-      noise.start(t);
-    }
-  }
+  let particles = []; // for confetti & explosions
 
   // ------------------------------------------------------------------
   // Resize
@@ -149,71 +48,38 @@
     canvas.style.height = window.innerHeight + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     initStars();
-    initNebula();
   }
 
   window.addEventListener('resize', resize);
+  window.addEventListener('orientationchange', resize);
 
   // ------------------------------------------------------------------
-  // Nebula blobs (animated background color)
-  // ------------------------------------------------------------------
-  function initNebula() {
-    nebulaBlobs = [
-      { x: 150, y: 180, r: 450, dx: 0.22, dy: 0.16, color: 'rgba(0, 242, 255, 0.06)' },
-      { x: 820, y: 560, r: 380, dx: -0.18, dy: 0.24, color: 'rgba(255, 0, 204, 0.05)' },
-      { x: 450, y: 720, r: 520, dx: 0.14, dy: -0.12, color: 'rgba(123, 44, 191, 0.04)' },
-      { x: 900, y: 250, r: 300, dx: -0.2, dy: 0.18, color: 'rgba(0, 255, 136, 0.03)' },
-    ];
-  }
-
-  function drawNebula() {
-    nebulaBlobs.forEach(b => {
-      b.x += b.dx;
-      b.y += b.dy;
-      if (b.x < -b.r || b.x > width / dpr + b.r) b.dx *= -1;
-      if (b.y < -b.r || b.y > height / dpr + b.r) b.dy *= -1;
-      const g = ctx.createRadialGradient(b.x * dpr, b.y * dpr, 0, b.x * dpr, b.y * dpr, b.r * dpr);
-      g.addColorStop(0, b.color);
-      g.addColorStop(1, 'transparent');
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, width / dpr, height / dpr);
-    });
-  }
-
-  // ------------------------------------------------------------------
-  // Starfield with parallax + twinkle
+  // Starfield background
   // ------------------------------------------------------------------
   function initStars() {
     stars = [];
-    const starCount = Math.min(460, Math.floor((window.innerWidth * window.innerHeight) / 6500));
+    const starCount = Math.min(420, Math.floor((window.innerWidth * window.innerHeight) / 7000));
     for (let i = 0; i < starCount; i++) {
       stars.push({
         x: Math.random() * window.innerWidth,
         y: Math.random() * window.innerHeight,
-        r: Math.random() * 1.5 + 0.4,
+        r: Math.random() * 1.4 + 0.4,
         alpha: Math.random() * 0.7 + 0.2,
-        speed: Math.random() * 0.06 + 0.01,
+        speed: Math.random() * 0.05 + 0.01,
         phase: Math.random() * Math.PI * 2,
-        layer: Math.random() < 0.7 ? 1 : Math.random() < 0.9 ? 2 : 3,
-        color: Math.random() > 0.93 ? '#ffd700' : Math.random() > 0.82 ? '#7b2cbf' : '#e4eaf8'
+        color: Math.random() > 0.92 ? '#ffd700' : Math.random() > 0.8 ? '#7b2cbf' : '#e4eaf8'
       });
     }
   }
 
   function drawStars() {
     ctx.save();
-    stars.forEach(s => {
-      // Parallax: deeper layers move less with mouse
-      const mx = (mouse.targetX - window.innerWidth / 2) * (0.04 * s.layer);
-      const my = (mouse.targetY - window.innerHeight / 2) * (0.04 * s.layer);
-      const px = s.x + mx;
-      const py = s.y + my;
-
+    stars.forEach((s, i) => {
       const pulse = Math.sin(Date.now() * 0.002 * s.speed + s.phase) * 0.4 + 0.6;
       ctx.globalAlpha = s.alpha * pulse;
       ctx.fillStyle = s.color;
       ctx.beginPath();
-      ctx.arc(px * dpr, py * dpr, s.r * dpr, 0, Math.PI * 2);
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     });
     ctx.restore();
@@ -223,18 +89,28 @@
   // Comet fireworks
   // ------------------------------------------------------------------
   function spawnComet() {
-    const startX = Math.random() * window.innerWidth;
-    const startY = window.innerHeight + 40;
-    const targetX = startX + (Math.random() - 0.5) * 500;
-    const targetY = window.innerHeight * (0.25 + Math.random() * 0.35);
+    const side = Math.random() < 0.5 ? 'top' : 'side';
+    let startX, startY, targetX, targetY;
+
+    if (side === 'top') {
+      startX = Math.random() * window.innerWidth;
+      startY = -40;
+      targetX = startX + (Math.random() - 0.5) * 400;
+      targetY = window.innerHeight * (0.35 + Math.random() * 0.45);
+    } else {
+      startX = Math.random() < 0.5 ? -40 : window.innerWidth + 40;
+      startY = Math.random() * window.innerHeight * 0.6;
+      targetX = window.innerWidth / 2 + (Math.random() - 0.5) * 400;
+      targetY = window.innerHeight * (0.3 + Math.random() * 0.5);
+    }
 
     comets.push({
       x: startX, y: startY,
       tx: targetX, ty: targetY,
       progress: 0,
-      speed: 0.0012 + Math.random() * 0.001,
+      speed: 0.0014 + Math.random() * 0.001,
       color: Math.random() > 0.3 ? '#00f2ff' : '#ff00cc',
-      size: Math.random() * 3 + 1.5,
+      size: Math.random() * 2.5 + 1.5,
       trail: [],
       exploded: false
     });
@@ -244,42 +120,44 @@
     for (let i = comets.length - 1; i >= 0; i--) {
       const c = comets[i];
       c.progress += c.speed * dt;
-      const ease = Math.min(c.progress * 1.6, 1);
-      c.x = c.x + (c.tx - c.x) * ease * 0.15;
-      c.y = c.y + (c.ty - c.y) * ease * 0.15;
+      c.x = c.x + (c.tx - c.x) * Math.min(c.progress * 2, 1);
+      c.y = c.y + (c.ty - c.y) * Math.min(c.progress * 2, 1);
 
       c.trail.push({ x: c.x, y: c.y, alpha: 1 });
-      if (c.trail.length > 22) c.trail.shift();
+      if (c.trail.length > 18) c.trail.shift();
 
-      if (!c.exploded && c.progress >= 0.88) {
+      // Explode near target
+      if (!c.exploded && c.progress >= 0.92) {
         c.exploded = true;
-        playSound('explode');
-        explode(c.x, c.y, c.color, 16 + Math.floor(Math.random() * 14));
+        explode(c.x, c.y, c.color, 14 + Math.floor(Math.random() * 12));
       }
 
-      if (c.progress > 1.4) comets.splice(i, 1);
+      if (c.progress > 1.3) comets.splice(i, 1);
     }
 
-    if (Math.random() < 0.014 * dt) spawnComet();
+    // Spawn new comets at intervals
+    if (Math.random() < 0.018 * dt) spawnComet();
   }
 
   function drawComets() {
     ctx.save();
     comets.forEach(c => {
+      // trail
       c.trail.forEach((t, idx) => {
         const a = (idx / c.trail.length) * 0.35;
         ctx.globalAlpha = a;
         ctx.fillStyle = c.color;
         ctx.beginPath();
-        ctx.arc(t.x * dpr, t.y * dpr, (c.size * 0.55 * (idx / c.trail.length)) * dpr, 0, Math.PI * 2);
+        ctx.arc(t.x, t.y, c.size * 0.5 * (idx / c.trail.length), 0, Math.PI * 2);
         ctx.fill();
       });
-      ctx.globalAlpha = 0.95;
+      // head glow
+      ctx.globalAlpha = 0.9;
       ctx.fillStyle = c.color;
       ctx.shadowColor = c.color;
-      ctx.shadowBlur = 16 * dpr;
+      ctx.shadowBlur = 14;
       ctx.beginPath();
-      ctx.arc(c.x * dpr, c.y * dpr, c.size * dpr, 0, Math.PI * 2);
+      ctx.arc(c.x, c.y, c.size, 0, Math.PI * 2);
       ctx.fill();
       ctx.shadowBlur = 0;
     });
@@ -287,42 +165,40 @@
   }
 
   // ------------------------------------------------------------------
-  // Particles (confetti + explosions)
+  // Explosion / confetti particles
   // ------------------------------------------------------------------
   function explode(x, y, color, count) {
     for (let i = 0; i < count; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 6 + 1.5;
+      const speed = Math.random() * 5 + 1;
       particles.push({
-        x: x * dpr, y: y * dpr,
+        x, y,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
         life: 1,
-        decay: 0.014 + Math.random() * 0.02,
-        size: Math.random() * 3.5 + 1.5,
+        decay: 0.015 + Math.random() * 0.025,
+        size: Math.random() * 3 + 1,
         color: color || '#ffd700',
-        type: 'pixel',
-        gravity: 0
+        type: 'pixel'
       });
     }
   }
 
-  function confettiBurst(cx, cy, color) {
-    const colors = color ? [color, '#ffffff', '#ffd700', '#00f2ff', '#ff00cc'] :
-      ['#ffd700', '#00f2ff', '#ff00cc', '#00ff88', '#7b2cbf', '#ffffff'];
-    for (let i = 0; i < 75; i++) {
+  function confettiBurst(x, y) {
+    const colors = ['#ffd700', '#00f2ff', '#ff00cc', '#00ff88', '#7b2cbf', '#ffffff'];
+    for (let i = 0; i < 70; i++) {
       const angle = Math.random() * Math.PI * 2;
-      const speed = Math.random() * 11 + 3;
+      const speed = Math.random() * 10 + 2;
       particles.push({
-        x: cx * dpr, y: cy * dpr,
+        x, y,
         vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed - 3,
+        vy: Math.sin(angle) * speed - 2,
         life: 1,
-        decay: 0.007 + Math.random() * 0.016,
-        size: Math.random() * 5 + 2,
+        decay: 0.008 + Math.random() * 0.018,
+        size: Math.random() * 4 + 2,
         color: colors[Math.floor(Math.random() * colors.length)],
         type: Math.random() > 0.5 ? 'rect' : 'circle',
-        gravity: 0.18
+        gravity: 0.15
       });
     }
   }
@@ -330,8 +206,8 @@
   function updateParticles(dt) {
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
-      p.x += p.vx * dt * 0.14;
-      p.y += p.vy * dt * 0.14;
+      p.x += p.vx * dt * 0.15;
+      p.y += p.vy * dt * 0.15;
       if (p.gravity) p.vy += p.gravity * dt * 0.1;
       p.life -= p.decay * dt * 0.12;
       if (p.life <= 0) particles.splice(i, 1);
@@ -344,10 +220,10 @@
       ctx.globalAlpha = Math.max(0, p.life);
       ctx.fillStyle = p.color;
       if (p.type === 'rect') {
-        ctx.fillRect((p.x - p.size / 2) * dpr, (p.y - p.size / 2) * dpr, p.size * dpr, p.size * dpr);
+        ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
       } else {
         ctx.beginPath();
-        ctx.arc(p.x, p.y, p.size * dpr, 0, Math.PI * 2);
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
         ctx.fill();
       }
     });
@@ -362,14 +238,10 @@
     const dt = Math.min(now - last, 40);
     last = now;
 
-    // Smooth mouse target
-    mouse.x += (mouse.targetX - mouse.x) * 0.1;
-    mouse.y += (mouse.targetY - mouse.y) * 0.1;
-
+    // Clear with slight trail for comets
     ctx.fillStyle = '#02040a';
     ctx.fillRect(0, 0, width / dpr, height / dpr);
 
-    drawNebula();
     drawStars();
     updateComets(dt);
     drawComets();
@@ -382,83 +254,55 @@
   // ------------------------------------------------------------------
   // Present open logic
   // ------------------------------------------------------------------
+  let isOpened = false;
+  let currentReward = null;
+
   function pickReward() {
+    // Equal chance among all five keys
     const idx = Math.floor(Math.random() * REWARDS.length);
     return REWARDS[idx];
-  }
-
-  function applyRewardStyle(reward) {
-    rewardTitle.style.color = reward.color;
-    rewardTitle.style.textShadow = `0 0 24px ${reward.color}80, 0 0 48px ${reward.color}44`;
-    rewardAmount.style.color = reward.color;
-    rewardLabel.style.color = '#cbd5e1';
-    rewardRarity.textContent = reward.rarity.toUpperCase();
-    rewardRarity.style.color = reward.color;
-    rewardGlow.style.background = `radial-gradient(circle at 50% 50%, ${reward.glow}, transparent 70%)`;
   }
 
   function openPresent() {
     if (isOpened) return;
     isOpened = true;
-    initAudio();
-
     present.classList.add('opened');
     hint.style.opacity = '0';
-    playSound('whoosh');
 
+    // Slight delay so lid opens before reveal
     setTimeout(() => {
       currentReward = pickReward();
-      playSound('chime');
-
-      // Burst confetti from present area
-      const rect = present.getBoundingClientRect();
-      confettiBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, currentReward.color);
-
       reveal.hidden = false;
-      applyRewardStyle(currentReward);
+      confettiBurst(window.innerWidth / 2, window.innerHeight / 2 + 60);
 
       rewardIcon.textContent = currentReward.icon;
       rewardTitle.textContent = 'Your 2027 Reward';
       rewardAmount.textContent = currentReward.amount;
       rewardLabel.textContent = currentReward.name.toUpperCase();
 
-      reveal.classList.add('visible');
-      setTimeout(() => { rewardCard.style.opacity = '1'; rewardCard.style.transform = 'translateY(0)'; }, 50);
-    }, 520);
+      // Color the amount / title to rarity
+      rewardAmount.style.color = currentReward.color;
+      rewardTitle.style.color = currentReward.color;
+      rewardTitle.style.textShadow = `0 0 20px ${currentReward.color}80`;
+
+      reveal.classList.remove('reveal'); // reset
+      void reveal.offsetWidth;
+      reveal.classList.add('reveal');
+    }, 560);
   }
 
   function resetPresent() {
     isOpened = false;
     present.classList.remove('opened');
     reveal.hidden = true;
-    reveal.classList.remove('visible');
-    rewardCard.style.opacity = '0';
-    rewardCard.style.transform = 'translateY(20px)';
     hint.style.opacity = '1';
-    particles = particles.filter(p => p.life <= 0);
-    confettiBurst(window.innerWidth / 2, window.innerHeight / 2, '#ffd700');
+    rewardTitle.style.color = '';
+    rewardTitle.style.textShadow = '';
+    rewardAmount.style.color = '';
+    particles = particles.filter(p => p.life <= 0); // clear lingering confetti
   }
 
-  // ------------------------------------------------------------------
-  // Event listeners
-  // ------------------------------------------------------------------
-  window.addEventListener('mousemove', (e) => {
-    mouse.targetX = e.clientX;
-    mouse.targetY = e.clientY;
-  });
-
-  window.addEventListener('pointermove', (e) => {
-    mouse.targetX = e.clientX;
-    mouse.targetY = e.clientY;
-  });
-
-  startBtn.addEventListener('click', () => {
-    initAudio();
-    audioInit.style.opacity = '0';
-    audioInit.style.transition = 'opacity 0.5s ease';
-    setTimeout(() => { audioInit.hidden = true; stage.classList.add('visible'); }, 500);
-  });
-
+  // Click / keyboard to open
   present.addEventListener('click', openPresent);
   present.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' || e.key === ' ') {
@@ -467,22 +311,9 @@
     }
   });
 
-  // Sparkle trail on present hover
-  present.addEventListener('mousemove', (e) => {
-    const rect = present.getBoundingClientRect();
-    const x = ((e.clientX - rect.left) / rect.width) * 100;
-    const y = ((e.clientY - rect.top) / rect.height) * 100;
-    presentSparkle.style.opacity = '0.35';
-    presentSparkle.style.background = `radial-gradient(circle at ${x}% ${y}%, rgba(255,255,255,0.5), transparent 40%)`;
-  });
-  present.addEventListener('mouseleave', () => {
-    presentSparkle.style.opacity = '0';
-  });
-
   reopenBtn.addEventListener('click', () => {
-    playSound('pop');
-    confettiBurst(window.innerWidth / 2, window.innerHeight / 2 - 60);
-    setTimeout(resetPresent, 450);
+    confettiBurst(window.innerWidth / 2, window.innerHeight / 2 - 40);
+    setTimeout(resetPresent, 400);
   });
 
   // ------------------------------------------------------------------
@@ -491,9 +322,9 @@
   resize();
   loop(performance.now());
 
-  // Initial comet burst
+  // Nice entrance: spawn an initial comet burst
   setTimeout(() => {
-    for (let i = 0; i < 5; i++) setTimeout(spawnComet, i * 350);
-  }, 700);
+    for (let i = 0; i < 4; i++) setTimeout(spawnComet, i * 400);
+  }, 600);
 
 })();
