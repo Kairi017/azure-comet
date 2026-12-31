@@ -1,6 +1,6 @@
-# Azure Comet 2026 — Random Reward Unboxing
+# Azure Comet 2027 — Random Reward Unboxing
 
-A galaxy-themed New Year reward unboxing site. Open the present, watch the comet fireworks, and reveal your random 2026 key reward.
+A galaxy-themed New Year reward unboxing site. Open the present, watch the comet fireworks, and reveal your random 2027 key reward.
 
 ## Rewards
 
@@ -48,4 +48,4 @@ azure-comet-unboxing/
 
 ---
 
-Built for Azure Comet 2026 🎆✨
+Built for Azure Comet 2027 🎆✨

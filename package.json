@@ -1,7 +1,7 @@
 {
   "name": "azure-comet-unboxing",
   "version": "1.0.0",
-  "description": "Azure Comet 2026 Random Reward Unboxing website",
+  "description": "Azure Comet 2027 Random Reward Unboxing website",
   "private": true,
   "scripts": {
     "start": "serve .",

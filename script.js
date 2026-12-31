@@ -1,5 +1,5 @@
 /* ============================================================
-   Azure Comet 2026 — Random Reward Unboxing
+   Azure Comet 2027 — Random Reward Unboxing
    Script: galaxy canvas, comet fireworks, present open, rewards
    ============================================================ */
 
@@ -276,7 +276,7 @@
       confettiBurst(window.innerWidth / 2, window.innerHeight / 2 + 60);
 
       rewardIcon.textContent = currentReward.icon;
-      rewardTitle.textContent = 'Your 2026 Reward';
+      rewardTitle.textContent = 'Your 2027 Reward';
       rewardAmount.textContent = currentReward.amount;
       rewardLabel.textContent = currentReward.name.toUpperCase();
 
